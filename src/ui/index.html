@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>ربعي</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="stage">
+    <section id="panel" class="panel" aria-label="ربعي">
+      <header class="bar" id="bar">
+        <button class="ib back" id="btnBack" title="Back" aria-label="Back"></button>
+        <div class="brand" id="brand">
+          <span class="live" id="live"></span>
+          <span class="name" lang="ar">ربعي</span>
+          <span class="count" id="count">0</span>
+        </div>
+        <div class="hname" id="hname">History <span class="count" id="hcount"></span></div>
+        <div class="minis" id="minis"></div>
+        <div class="grow drag"></div>
+        <button class="ib" id="btnJump" title="Jump to this agent's window" aria-label="Jump to window"></button>
+        <button class="ib" id="btnHist" title="History" aria-label="History"></button>
+        <button class="ib" id="btnSound" title="Sound" aria-label="Toggle sound"></button>
+        <button class="ib" id="btnFold" title="Collapse" aria-label="Collapse"></button>
+        <button class="ib" id="btnHide" title="Hide to tray" aria-label="Hide"></button>
+      </header>
+
+      <div class="fold" id="fold">
+        <div class="foldin">
+          <div class="views" id="views">
+            <div class="view list" id="viewList">
+              <div class="cards" id="cards"></div>
+              <div class="empty" id="empty"></div>
+            </div>
+            <div class="view detail" id="viewDetail"></div>
+            <div class="view history" id="viewHistory"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script src="app.js"></script>
+</body>
+</html>

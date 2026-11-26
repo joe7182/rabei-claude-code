@@ -1,0 +1,61 @@
+{
+  "name": "agent-huddle",
+  "version": "1.0.0",
+  "description": "A tiny always-on-top widget that shows what every Claude Code agent is doing.",
+  "main": "src/main.js",
+  "scripts": {
+    "start": "electron .",
+    "server": "node src/server.js",
+    "demo": "node src/server.js --demo",
+    "test": "node test/run.js",
+    "dist": "electron-builder --win portable"
+  },
+  "license": "MIT",
+  "homepage": "https://github.com/joe7182/rabei-claude-code#readme",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/joe7182/rabei-claude-code.git"
+  },
+  "bugs": {
+    "url": "https://github.com/joe7182/rabei-claude-code/issues"
+  },
+  "keywords": [
+    "claude-code",
+    "claude",
+    "anthropic",
+    "ai-agents",
+    "hooks",
+    "electron",
+    "widget",
+    "developer-tools"
+  ],
+  "devDependencies": {
+    "electron": "^45.5.0",
+    "electron-builder": "^26.18.0"
+  },
+  "author": "Yousif Aljbouri",
+  "build": {
+    "appId": "com.agenthuddle.app",
+    "productName": "Rabei",
+    "files": [
+      "src/**/*",
+      "assets/**/*",
+      "package.json"
+    ],
+    "directories": {
+      "output": "dist"
+    },
+    "win": {
+      "target": "portable",
+      "icon": "assets/icon.png"
+    },
+    "portable": {
+      "artifactName": "Rabei.exe"
+    },
+    "mac": {
+      "target": "dmg",
+      "icon": "assets/icon.png",
+      "category": "public.app-category.developer-tools"
+    }
+  }
+}

@@ -1,0 +1,10 @@
+node_modules/
+dist/
+
+# Marketing material (kept private, not part of the app)
+content/
+reel/
+VOICEOVER.md
+scripts/reel-record.js
+scripts/storyboard-capture.js
+scripts/page-shot.js
