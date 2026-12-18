@@ -1,10 +1,10 @@
 <div align="center">
 
-<img src="docs/banner.jpg" alt="Rabei: every Claude Code agent in one corner of your screen" width="100%">
+<img src="docs/banner.jpg" alt="Rabei: every Claude Code agent and what it is doing, at the top of your screen" width="100%">
 
 # ربعي · Rabei 2.0
 
-**A tiny always-on-top widget that shows what every Claude Code agent is doing, right in the corner of your screen.**
+**A tiny always-on-top pill at the top of your screen that shows what every Claude Code agent is doing.**
 
 Approve permissions, answer questions, and jump to any session without opening the app.
 And share a reel from your iPhone straight to your computer, where Claude Code can read it.
@@ -19,7 +19,9 @@ And share a reel from your iPhone straight to your computer, where Claude Code c
 
 <br>
 
-<img src="docs/demo.gif" alt="Rabei demo: opening an agent, approving a permission, answering a question, history" width="320">
+<img src="docs/rabei-on-screen.gif" alt="Rabei on a desktop: the pill at the top centre shows the current agent, drops down for a permission request and a question, then opens into the full list" width="100%">
+
+<sub>The real widget in demo mode, on a sample desktop. Recorded at real speed.</sub>
 
 </div>
 
@@ -29,16 +31,56 @@ And share a reel from your iPhone straight to your computer, where Claude Code c
 
 Run more than one agent in Claude Code, minimise the window, and you lose the picture: which one is still working? Which one finished? Which one has been stuck for ten minutes waiting for your approval?
 
-Rabei puts all of them in one corner. Each session gets its own little buddy.
+Rabei puts all of them in one small pill at the top of your screen. Each session gets its own little buddy.
+
+## On your screen
+
+By default ربعي hangs from the **top centre of your screen**, above every window, like a notch. It stays small until
+something needs you.
+
+- **Folded, it shows one agent:** the one waiting for you first; otherwise one that has just finished; otherwise the
+  one that worked most recently. You see its buddy, its name, what it is doing this second ("Writing
+  style-sheet.md"), and how many lines it has added and removed. Every other session is a coloured dot next to it,
+  pulsing while it works.
+- **It opens by itself when an agent needs you.** A permission request or a question drops down under the pill,
+  showing only that card. Answer it, and the pill folds back up.
+- **Click the pill to see everyone:** the full list opens. **⌃** folds it again, or press **Ctrl+Alt+E**.
+- **Something arrived from your phone?** The pill says **New from your phone** for a few seconds; click it to open the
+  inbox.
+- **Prefer a panel in a corner?** Tray → untick **Pill at the top of the screen**. Then drag it anywhere; it
+  remembers where.
+
+## Meet the buddies
+
+<div align="center">
+<img src="docs/characters.gif" alt="The eight characters, Tamra, Falcon, Dallah, Sand cat, Camel, Istikan, Ayn and Robot, going through their five moods" width="100%">
+</div>
+
+Every session gets a buddy, and its face tells you the state before you read a word:
+
+| Mood | When | What you see |
+|---|---|---|
+| **Sleeping** | the session is idle | eyes closed, a small *z* |
+| **Working** | a tool is running or the agent is thinking | eyes open, busy |
+| **Needs you** | it asks for permission (**!**) or asks a question (**?**) | wide eyes and a waving arm |
+| **Done** | it finished its turn | a big smile and sparkles |
+| **Error** | it stopped with an error | crossed-out eyes and a frown |
+
+**Eight characters**, all drawn for ربعي: **Tamra** the date (the default), **Falcon**, **Dallah** (the coffee pot),
+**Sand cat**, **Camel**, **Istikan** (the tea glass), **Ayn** (the letter ع) and **Robot**. Each has its own touches:
+the falcon's hood covers its eyes while it sleeps, the sand cat's ears droop when idle and prick up when it needs
+you, the istikan fills with tea as its mood rises, the dallah and istikan steam, and the robot's antenna pulses while
+it is awake. Each session also gets its own colour (Tamra's leaf, Ayn's whole letter), so you can tell them apart
+at a glance. Pick one in the tray → **Character**.
 
 ## What it does
 
 | | |
 |---|---|
-| <img src="docs/screenshots/agents.png" width="300"> | **See every agent at a glance**<br>What each one is doing right now, and how far along its plan it is. |
-| <img src="docs/screenshots/details.png" width="300"> | **Click a buddy for details**<br>Its plan, its latest steps, and the last terminal command with its output. |
-| <img src="docs/screenshots/permission.png" width="300"> | **Needs permission?**<br>Click **Allow** or **Deny** right in the widget. Or hand it back to Claude Code with **Answer in app**. |
-| <img src="docs/screenshots/question.png" width="300"> | **Asks a question?**<br>Pick an option, or type your own, and send it without opening the app. |
+| <img src="docs/features/agents.gif" width="300"> | **See every agent at a glance**<br>One card per Claude Code session: its name, what it is doing right now ("Reading transcript.txt", "Editing score.py"), where it is in its own plan ("3/6 Scoring", with a bar), and how many lines it has added and removed so far. The **arrow** brings that session's window to the front; **✕** removes it from the list; **+ New task** starts a new session (Windows). |
+| <img src="docs/features/details.gif" width="300"> | **Click a buddy for details**<br>The agent's whole plan, ticked off step by step; its latest steps (files read and written, commands run); every file it changed, with lines added and removed; and the last terminal command with its real output. The coloured tabs at the top switch between agents. |
+| <img src="docs/features/permission.gif" width="300"> | **Needs permission?**<br>The card turns lime and shows exactly what the agent wants to run, for example `Bash: npx hyperframes render . -o out.mp4`. Click **Allow** or **Deny** right there, or **Answer in app** to hand it back to Claude Code. Nothing is allowed unless you click **Allow**; if ربعي is closed, Claude Code asks you as usual. With Telegram set up, you can answer from your phone too. |
+| <img src="docs/features/question.gif" width="300"> | **Asks a question?**<br>When an agent asks you to choose (Claude Code's `AskUserQuestion`), its question and options appear in the card. Pick one, or type your own answer, then **Send**: the agent carries on without you opening the app. |
 | <img src="docs/screenshots/inbox.png" width="300"> | **Reels from your phone**<br>Share a reel on your iPhone to ربعي. It waits in this inbox, ready for an agent, and ربعي can read it on your computer (caption, transcript, frames). See [Reels from your iPhone](#reels-from-your-iphone). |
 | <img src="docs/screenshots/history.png" width="300"> | **History**<br>Every finished task: what you asked, the agent's own closing message, how long it took, how many steps, and which files it edited. Search it, and choose how long it is kept (7, 30, 90 or 365 days; 30 by default). Kept on your computer only. |
 
@@ -231,10 +273,13 @@ Issues and pull requests are welcome, especially macOS/Linux testing, translatio
 
 ## بالعربية
 
-**ربعي** نافذة صغيرة تبقى فوق كل النوافذ في زاوية الشاشة، وتعرض كل جلسة Claude Code على شكل شخصية صغيرة ملوّنة، مع ما تفعله الآن ومقدار تقدّمها.
+**ربعي** شريط صغير يتدلّى من أعلى منتصف الشاشة فوق كل النوافذ، ويعرض كل جلسة Claude Code على شكل شخصية صغيرة ملوّنة، مع ما تفعله الآن ومقدار تقدّمها.
 
 ### ماذا تفعل؟
 
+- **شريط أعلى الشاشة:** وهو مطويّ يعرض Agent واحدًا: الذي ينتظرك أولًا، وإلا الذي انتهى للتو، وإلا الأحدث عملًا. ترى شخصيته واسمه وما يفعله الآن وعدد الأسطر المضافة والمحذوفة، وبجانبه نقطة ملوّنة لكل جلسة أخرى تنبض وهي تعمل.
+- **ينفتح وحده حين يحتاجك Agent:** طلب إذن أو سؤال ينزل تحت الشريط وحده، وبعد أن تجيب يُطوى الشريط من جديد. اضغط على الشريط لترى القائمة كاملة. وإن فضّلت نافذة في الزاوية: من قائمة الأيقونة ألغِ **شريط أعلى الشاشة**، ثم اسحبها أينما شئت.
+- **ثماني شخصيات:** تمرة (الافتراضية)، وصقّور، ودلّة، وقطّ الرمال، وجمل، واستكان، وعين، وربعي بوت. وجه الشخصية يخبرك بالحالة قبل أن تقرأ: نائمة، تعمل، تحتاجك (**!** للإذن و**?** للسؤال)، انتهت، أو توقفت بخطأ. ولكل جلسة لونها. اخترها من قائمة الأيقونة ← **الشخصية**.
 - **نظرة واحدة تكفي:** ترى كل Agent وما يفعله الآن، ونسبة تقدّمه في خطته.
 - **التفاصيل بضغطة:** اضغط على أي شخصية لترى خطتها، وآخر خطواتها، وآخر أمر نفّذته مع نتيجته.
 - **الموافقة على الصلاحيات:** إذا احتاج Agent إلى إذن، يظهر زر **Allow** و**Deny** في الأداة نفسها.
