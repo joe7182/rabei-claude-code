@@ -1,7 +1,21 @@
 # Setting up ربعي (instructions for Claude Code)
 
-The user opened Claude Code in this folder and asked you to follow this file. Set up ربعي (Rabei) on their
-computer: the widget, and if they want it, sending reels from their iPhone and reading them here with `/reels`.
+The user asked you to follow this file. Set up ربعي (Rabei) on their computer: the widget, and if they want it,
+sending reels from their iPhone and reading them here with `/reels`.
+
+**Get the code first** if you are not already inside a copy of this repository (there is no ready-made app; ربعي is
+installed from the repository only):
+- Check Git: `git --version`. If missing: Windows `winget install Git.Git`, Mac `xcode-select --install`.
+- `git clone https://github.com/joe7182/rabei-claude-code.git`, then work inside `rabei-claude-code`.
+- Ask the user where to put it if they care; otherwise their home folder is fine.
+
+**Files you will use:**
+- [`docs/phone-setup.md`](docs/phone-setup.md): the phone channels; Option C is the relay. Includes what happens to
+  links while ربعي is closed.
+- [`docs/iphone-shortcut.md`](docs/iphone-shortcut.md): the iPhone Shortcut, step by step, with a picture of each
+  step (`docs/shortcut-steps/step-1.png` … `step-6.png`) and a troubleshooting table.
+- `relay/`: the relay (`worker.mjs`) and its settings template (`wrangler.example.toml`).
+- `skills/reels/SKILL.md`: the `/reels` command.
 
 **How to work:**
 - Do the steps in order and explain each one in a line before you do it.
@@ -71,15 +85,18 @@ Run these inside `relay/`:
 
 ## 4. The iPhone Shortcut
 
-Guide the user through **Option C → iPhone Shortcut** in `docs/phone-setup.md`, one step at a time. Each step has
-a picture in `docs/shortcut-steps/` (`step-1.png` … `step-6.png`). They need the relay address and the key again
-(the key goes after `Bearer ` and one space). Remind them the key is like a password.
+Read [`docs/iphone-shortcut.md`](docs/iphone-shortcut.md) fully, then guide the user through it on their iPhone,
+**one step at a time**: say the step, point to its picture (`docs/shortcut-steps/step-N.png`; show it if you can),
+and wait until they say it is done before the next one. They need the relay address (with `/send` at the end in the
+Shortcut) and the key again (the key goes after `Bearer ` and one space). Remind them the key is like a password.
+Tell them step 5 (the "it arrived" check) has not been tried on a phone yet; if it misbehaves, they can delete those
+actions and the Shortcut still sends.
 
 ## 5. Test from the phone
 
 Ask the user to share one **public** reel: Instagram → Share → Share to… → ربعي. Then check it arrived:
 `curl -s http://127.0.0.1:47821/inbox` lists it. If it did not, use the table "If nothing arrives" in
-`docs/phone-setup.md`.
+`docs/iphone-shortcut.md`.
 
 ## 6. The /reels command
 

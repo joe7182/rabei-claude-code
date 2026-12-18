@@ -74,7 +74,7 @@ also work as channels: [docs/phone-setup.md](docs/phone-setup.md).
 **If ربعي is closed or the computer is off when you share:** the link waits on your relay, **each link for up to
 7 days, at most 100 at once** (past 100, the oldest waiting one is dropped). When ربعي starts, it collects them,
 saves them on your computer, and only then clears them from the relay. Tested on this computer with the relay running
-locally, once with ربعي's server and once with the built Windows app (`Rabei.exe` 2.0.0): two links shared while
+locally, once with ربعي's server and once with a Windows build of 2.0.0 made with `npm run dist`: two links shared while
 ربعي was closed were in the inbox 0.34 and 0.26 seconds after it started, and the relay was empty. Waiting a real week on Cloudflare was not tested; the limits are checked by automated tests. (Telegram keeps
 messages for 24 hours; details per channel in [docs/phone-setup.md](docs/phone-setup.md#if-ربعي-is-closed-or-the-computer-is-off).)
 
@@ -98,8 +98,8 @@ messages for 24 hours; details per channel in [docs/phone-setup.md](docs/phone-s
 **`/reels` in Claude Code.** Copy `skills/reels` to `~/.claude/skills/reels`, then type `/reels` (optionally
 `/reels break down the hooks`). It lists what came from your phone, uses ربعي's reads, and marks them done.
 
-**Set it up:** step by step in [docs/phone-setup.md](docs/phone-setup.md) (Option C), with pictures of each
-Shortcut step in [docs/shortcut-steps](docs/shortcut-steps/all-steps.png). Steps 1–4 and 6 were used on a real
+**Set it up:** the relay in [docs/phone-setup.md](docs/phone-setup.md) (Option C), and the iPhone Shortcut in
+[docs/iphone-shortcut.md](docs/iphone-shortcut.md), with a picture of each step. Steps 1–4 and 6 were used on a real
 iPhone; step 5 (the "it arrived" check) has not been tried on a phone yet. Or open Claude Code in this folder and ask
 it to **follow `SETUP.md`**: it installs the tools, deploys your relay and walks you through the Shortcut; you only
 sign in to Cloudflare and tap on the phone yourself.
@@ -122,9 +122,22 @@ Off by default. Tray → **Other agents** → tick one. That changes only that a
 
 ## Install
 
-### From source (Windows, macOS, Linux)
+ربعي is installed from this repository only (there is no ready-made app to download).
 
-Needs [Node.js](https://nodejs.org) 18 or newer.
+### With Claude Code (recommended)
+
+Open Claude Code in any folder and send it this:
+
+> Clone https://github.com/joe7182/rabei-claude-code and follow its SETUP.md
+
+[`SETUP.md`](SETUP.md) is written for Claude Code. It asks what you want, then installs ربعي; and if you want reels
+from your iPhone, it installs the reader's tools, deploys **your own** relay on Cloudflare's free plan, walks you
+through the iPhone Shortcut step by step, and adds `/reels`. You only click **Connect** in ربعي, sign in to
+Cloudflare, and tap on your phone yourself.
+
+### By hand (Windows, macOS, Linux)
+
+Needs [Node.js](https://nodejs.org) 18 or newer and [Git](https://git-scm.com).
 
 ```bash
 git clone https://github.com/joe7182/rabei-claude-code.git
@@ -135,14 +148,11 @@ npm start
 
 Or double-click **`Start Rabei.bat`** (Windows) / **`Start Rabei.command`** (macOS): it installs on the first run, then starts the widget.
 
-Or let Claude Code do it: open Claude Code in this folder and ask it to **follow `SETUP.md`**.
+For reels from the iPhone, follow [docs/phone-setup.md](docs/phone-setup.md) (the relay) and
+[docs/iphone-shortcut.md](docs/iphone-shortcut.md) (the Shortcut).
 
 > **Tested on Windows 11 only. Not tested on macOS or Linux.** The code has macOS and Linux paths, but they have never
 > been run on a real Mac or Linux machine. Reports and fixes are very welcome.
-
-### Ready-made Windows app
-
-A portable `Rabei.exe` (no install) is available from the [website post](https://yousifaljbouri.com/tutorials/rabei-claude-code). It is not code-signed, so Windows may show "Windows protected your PC": click **More info → Run anyway**. You can always build it yourself with `npm run dist`.
 
 ## Connect it (once)
 
@@ -269,9 +279,13 @@ npm start
 
 أو اضغط مرتين على **Start Rabei.bat** في ويندوز. بعدها اضغط **Connect** مرة واحدة، وافتح جلسة Claude Code جديدة.
 
-أو افتح Claude Code في هذا المجلد واطلب منه اتباع **SETUP.md**: ينصّب الأدوات وينشر خادمك الوسيط ويشرح لك الاختصار خطوة بخطوة.
+**الطريقة الأسهل:** افتح Claude Code في أي مجلد وأرسل له:
 
-نسخة ويندوز الجاهزة (Rabei.exe) والشرح الكامل خطوة بخطوة في [المقال على موقعي](https://yousifaljbouri.com/tutorials/rabei-claude-code).
+> Clone https://github.com/joe7182/rabei-claude-code and follow its SETUP.md
+
+فينصّب ربعي، وإذا أردت إرسال الريلز من الآيفون: ينصّب أدوات القراءة، وينشر خادمك الوسيط الخاص على Cloudflare مجانًا، ويشرح لك اختصار الآيفون خطوة بخطوة، ويضيف الأمر ‎/reels. أنت فقط تضغط **Connect** في ربعي، وتسجّل الدخول إلى Cloudflare، وتنفّذ الخطوات على هاتفك.
+
+يُنصَّب ربعي من هذا المستودع فقط، ولا توجد نسخة جاهزة للتنزيل. شرح الاختصار بالصور: [docs/iphone-shortcut.md](docs/iphone-shortcut.md).
 
 ### الخصوصية
 

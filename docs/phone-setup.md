@@ -18,7 +18,7 @@ A share is not lost just because ربعي is closed, but how long it waits depen
 
 | Channel | While ربعي is closed | Tested? |
 | --- | --- | --- |
-| **Relay** (recommended for the iPhone Shortcut) | Each link waits on your relay **for up to 7 days**, and **at most 100** links wait at once (past 100, the oldest waiting link is dropped). When ربعي starts, it collects them all, saves them on your computer, and only then tells the relay to forget them. | Yes, on 18 Dec 2026, with the relay running on this computer, once with ربعي's server and once with the built Windows app (`Rabei.exe` 2.0.0): two links were shared while ربعي was closed, both were waiting on the relay, and **0.34 and 0.26 seconds after ربعي started** both were in the inbox with their notes and the relay was empty. The 7-day and 100-link limits are checked by automated tests; waiting a real week on Cloudflare was not tested. |
+| **Relay** (recommended for the iPhone Shortcut) | Each link waits on your relay **for up to 7 days**, and **at most 100** links wait at once (past 100, the oldest waiting link is dropped). When ربعي starts, it collects them all, saves them on your computer, and only then tells the relay to forget them. | Yes, on 18 Dec 2026, with the relay running on this computer, once with ربعي's server and once with a Windows build of 2.0.0 made with `npm run dist`: two links were shared while ربعي was closed, both were waiting on the relay, and **0.34 and 0.26 seconds after ربعي started** both were in the inbox with their notes and the relay was empty. The 7-day and 100-link limits are checked by automated tests; waiting a real week on Cloudflare was not tested. |
 | **Telegram** | Telegram keeps messages sent to your bot **for up to 24 hours** (Telegram's Bot API documentation). Shared again after that, or it is lost. | No, not with the real Telegram. |
 | **Notion** | Pages stay in your database. When ربعي starts, it takes the pages created since you connected it, the 25 newest at each check. | No, not with ربعي closed. |
 
@@ -84,40 +84,8 @@ Claude Code in this folder and ask it to follow `SETUP.md`; you only sign in to 
 5. `npx wrangler deploy` — it prints your address, like `https://rabei-relay.<you>.workers.dev`.
 6. In ربعي: inbox → **Relay** → paste the address and the key → **Save**.
 
-**iPhone Shortcut** (pictures of each step: [shortcut-steps/all-steps.png](shortcut-steps/all-steps.png)):
-
-Steps 1 to 4 and step 6 were built and used on a real iPhone on 2026-12-14: a post shared from Instagram reached ربعي. Step 5 (the success check) is written from how the Shortcuts app works and has not been tried yet.
-
-1. Shortcuts app → **+** → tap the title → **Rename** → `ربعي`.
-2. Tap **ⓘ** → turn on **Show in Share Sheet**. In the **Receive** block at the top, make sure **URLs** and **Text** are included.
-3. Add these two actions **first, in this order**:
-   - **Get URLs from Input**, set to **Shortcut Input**
-   - **Ask for Input** → **Text**, with a prompt such as `شنو عجبك؟` (your note; you can leave it empty when asked)
-4. **Below them**, add **Get Contents of URL** and tap the arrow next to the address to open its options:
-   - URL: `https://<your relay address>/send`
-   - Method: **POST**
-   - Headers → **Add new header**. Each row has two boxes: the name on the left, the value on the right.
-     - left: `Authorization`
-     - right: `Bearer`, one space, then your key
-   - Request Body: **JSON** → **Add new field → Text**, twice. Again: name on the left, value on the right.
-     - left `url`, right: **Select Variable → URLs** (a blue chip, not the typed word)
-     - left `note`, right: **Select Variable → Provided Input**
-5. Tell yourself whether it arrived:
-   - Add **Get Dictionary Value**: get the value for `id` in **Contents of URL**.
-   - Add **If** → **Dictionary Value** → **has any value** → inside it, **Show Notification** `وصل لربعي`.
-   - Under **Otherwise**, **Show Notification** with **Contents of URL**, so you see the relay's reason.
-6. Use it from Instagram: open a reel or post → **Share → Share to… → ربعي**. The first time, the iPhone asks whether the shortcut may connect to your relay: tap **Allow**.
-
-**If nothing arrives:**
-
-| What you see | Cause | Fix |
-| --- | --- | --- |
-| `no link found` | You ran it with the ▶ play button (nothing is being shared), or `url` holds typed text instead of the **URLs** chip, or the chips are in the left boxes | Run it from Instagram's Share; put the chip in the right box |
-| `unauthorized` | The header is wrong | Name `Authorization` on the left; `Bearer <key>` on the right, one space, no line break at the end |
-| Nothing, or an address error | The URL or method is wrong | The address must end in `/send` and the method must be POST |
-| It says it arrived but ربعي shows nothing | ربعي is not set to **Relay**, or is closed | In ربعي: inbox → Relay → address and key → Save. Each link waits on the relay for up to 7 days (at most 100 wait at once) |
-
-The **Get Contents of URL** action must come after the other two: placed first, it runs before there is a link to send.
+**iPhone Shortcut:** step by step, with a picture of each step: [iphone-shortcut.md](iphone-shortcut.md).
+You need the relay address (ending in `/send` in the Shortcut) and the key.
 
 Anyone holding the key can add links to your inbox and read the ones still waiting, so treat it like a password. They cannot reach your computer or your agents through it.
 
