@@ -1,4 +1,4 @@
-# Agent Huddle window helper (Windows). Reads one command per line on stdin, answers one JSON line.
+# Rabei window helper (Windows). Reads one command per line on stdin, answers one JSON line.
 #   focus <pid> <base64 utf8 hint>   bring the window that hosts process <pid> to the front
 #   host  <pid>                      name of the app that hosts process <pid>
 $ErrorActionPreference = 'Stop'
@@ -7,7 +7,7 @@ using System;
 using System.Text;
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
-public static class Huddle {
+public static class Rabei {
   [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Unicode)]
   struct PROCESSENTRY32 { public uint dwSize, cntUsage, th32ProcessID; public IntPtr th32DefaultHeapID; public uint th32ModuleID, cntThreads, th32ParentProcessID; public int pcPriClassBase; public uint dwFlags; [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 260)] public string szExeFile; }
   [DllImport("kernel32.dll", SetLastError = true)] static extern IntPtr CreateToolhelp32Snapshot(uint f, uint p);
@@ -82,9 +82,9 @@ while ($true) {
     if ($p[0] -eq 'focus') {
       $hint = ''
       if ($p.Length -gt 2 -and $p[2]) { $hint = [Text.Encoding]::UTF8.GetString([Convert]::FromBase64String($p[2])) }
-      [Console]::Out.WriteLine([Huddle]::Focus([uint32]$p[1], $hint))
+      [Console]::Out.WriteLine([Rabei]::Focus([uint32]$p[1], $hint))
     } elseif ($p[0] -eq 'host') {
-      [Console]::Out.WriteLine([Huddle]::Host([uint32]$p[1]))
+      [Console]::Out.WriteLine([Rabei]::Host([uint32]$p[1]))
     } else { [Console]::Out.WriteLine('{"ok":false,"error":"unknown command"}') }
   } catch { [Console]::Out.WriteLine('{"ok":false,"error":"helper error"}') }
 }

@@ -1,0 +1,58 @@
+/* ───────── the other characters (see characters.js). Loaded after style.css. ───────── */
+.buddy[data-ch] { --ink: #2a1a12; --eyew: #fff; --face: #c9ff3f; }
+.buddy .ks { fill: none; stroke: var(--ink); stroke-width: 3.4; stroke-linecap: round; stroke-linejoin: round; }
+.buddy .ks.thin { stroke-width: 2.6; }
+.buddy .kc { fill: var(--ink); }
+.buddy .ew { fill: var(--eyew); }
+.buddy .hl { fill: #fff; }
+.buddy .acc { fill: var(--c); }
+.buddy .accs { fill: none; stroke: var(--c); }
+.buddy .blush { fill: #ff7d6b; fill-opacity: .45; }
+.buddy .only-idle { opacity: 0; }
+.buddy.idle .only-idle { opacity: 1; }
+.buddy[data-ch].error .all { filter: sepia(.55) saturate(2.2) hue-rotate(-28deg); }
+
+.buddy .steam path { fill: none; stroke: #fff; stroke-opacity: .5; stroke-width: 2.6; stroke-linecap: round; animation: rb-steam 2.6s ease-in-out infinite; }
+.buddy .steam path:nth-child(2) { animation-delay: .9s; }
+.buddy.idle .steam { opacity: .25; }
+@keyframes rb-steam { 0% { transform: translateY(4px); opacity: 0; } 40% { opacity: 1; } 100% { transform: translateY(-7px); opacity: 0; } }
+
+/* falcon: the sleeping hood hides the eyes */
+.buddy[data-ch="falcon"] { --ink: #2b1b12; }
+.buddy[data-ch="falcon"].idle .f-idle { opacity: 0; }
+.buddy.done .ring { opacity: 0; }
+
+/* dallah */
+.buddy[data-ch="dallah"] { --ink: #5a3506; }
+
+/* sand cat: green eyes, ears droop asleep */
+.buddy[data-ch="cat"] { --ink: #3a2414; --eyew: #c5dc4a; }
+.buddy .earL, .buddy .earR { transform-box: fill-box; transition: transform .4s var(--ease-spring); }
+.buddy .earL { transform-origin: 100% 100%; } .buddy .earR { transform-origin: 0% 100%; }
+.buddy.idle .earL { transform: rotate(-20deg); } .buddy.idle .earR { transform: rotate(20deg); }
+.buddy.permission .earL { transform: rotate(6deg); } .buddy.permission .earR { transform: rotate(-6deg); }
+
+/* camel */
+.buddy[data-ch="camel"] { --ink: #3b2413; }
+
+/* istikan: the tea level follows the mood */
+.buddy[data-ch="istikan"] { --ink: #fff3e0; --eyew: #fff3e0; }
+.buddy[data-ch="istikan"] .kc { fill: #5a1503; }
+.buddy[data-ch="istikan"] .f-permission .kc, .buddy[data-ch="istikan"] .f-working .kc { fill: #4a1002; }
+.buddy[data-ch="istikan"] .f-done .kc { fill: #fff3e0; }
+.buddy .tea { transform: translateY(64px); transition: transform .7s var(--ease-out); }
+.buddy.working .tea, .buddy.error .tea { transform: translateY(38px); }
+.buddy.permission .tea, .buddy.question .tea { transform: translateY(20px); }
+.buddy.done .tea { transform: translateY(3px); }
+
+/* ayn: the letter itself carries the agent's colour */
+.buddy[data-ch="ayn"] { --ink: #111418; }
+.buddy .ayn { fill: none; stroke: var(--c); stroke-width: 21; stroke-linecap: round; stroke-linejoin: round; }
+.buddy[data-ch="ayn"].error .ayn { stroke: #ff6a4d; }
+.buddy[data-ch="ayn"].error .all { filter: none; }
+
+/* robot: a screen face in lime */
+.buddy[data-ch="robot"] { --ink: #c9ff3f; }
+.buddy .ant { animation: rb-ant 1.6s ease-in-out infinite; }
+.buddy.idle .ant { animation: none; opacity: .55; }
+@keyframes rb-ant { 0%, 100% { filter: brightness(1); } 50% { filter: brightness(1.45); } }

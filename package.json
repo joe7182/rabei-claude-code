@@ -1,13 +1,13 @@
 {
-  "name": "agent-huddle",
-  "version": "1.0.0",
+  "name": "rabei",
+  "version": "2.0.0",
   "description": "A tiny always-on-top widget that shows what every Claude Code agent is doing.",
   "main": "src/main.js",
   "scripts": {
     "start": "electron .",
     "server": "node src/server.js",
     "demo": "node src/server.js --demo",
-    "test": "node test/run.js",
+    "test": "node test/run.js && node test/remote.js && node test/reader.js && node test/rename.js && node test/robust.js",
     "dist": "electron-builder --win portable"
   },
   "license": "MIT",
@@ -35,7 +35,7 @@
   },
   "author": "Yousif Aljbouri",
   "build": {
-    "appId": "com.agenthuddle.app",
+    "appId": "com.rabei.app",
     "productName": "Rabei",
     "files": [
       "src/**/*",

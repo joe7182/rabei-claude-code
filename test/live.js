@@ -2,7 +2,7 @@
 // and (with --auto) clicks Allow / picks the first option the way a user would in the widget.
 const { start } = require('../src/server');
 const auto = process.argv.includes('--auto');
-const s = start({ logFile: process.env.AGENT_HUDDLE_LOG });
+const s = start({ logFile: process.env.RABEI_LOG });
 let last = '';
 s.ready.then(() => console.log('ready ' + s.port));
 s.onChange((st) => {

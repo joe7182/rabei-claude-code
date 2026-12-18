@@ -19,19 +19,19 @@ function runDemo(hub) {
   const next = (sid, k) => { post(sid, 'TaskUpdate', { taskId: String(k), status: 'completed' }, 'p' + ++n); post(sid, 'TaskUpdate', { taskId: String(k + 1), status: 'in_progress' }, 'p' + ++n); };
 
   // four agents arrive one after another
-  at(300, () => { send('polish', 'UserPromptSubmit', { prompt: 'Polish the video', session_title: 'Polish · Watch Videos' }); plan('polish', ['Transcript', 'Style sheet', 'Hook render', 'Problem render', 'Huddle render', 'Captions', 'CapCut'], 2); });
+  at(300, () => { send('polish', 'UserPromptSubmit', { prompt: 'Polish the video', session_title: 'Polish · Watch Videos' }); plan('polish', ['Transcript', 'Style sheet', 'Hook render', 'Problem render', 'Team render', 'Captions', 'CapCut'], 2); });
   at(900, () => { send('breakdown', 'UserPromptSubmit', { prompt: 'Break down the reel', session_title: 'Breakdown reel' }); plan('breakdown', ['Download', 'Watching', 'Hooks', 'Structure', 'Report'], 1); });
   at(1500, () => { send('scout', 'UserPromptSubmit', { prompt: 'Find ideas', session_title: 'Idea Scout' }); plan('scout', ['Collect', 'Clean', 'Tag', 'Scoring', 'Rank', 'Report'], 3); });
   at(2100, () => { send('cheat', 'UserPromptSubmit', { prompt: 'Write the cheat sheet', session_title: 'Cheat sheet · Tokens' }); plan('cheat', ['Outline', 'Research', 'Drafting', 'Design', 'Export'], 2); });
 
   // polish: a visible run of steps with terminal output
   tool('polish', 2600, 1400, 'Read', { file_path: 'final-cut-transcript.md' });
-  tool('polish', 4200, 1600, 'Write', { file_path: 'style-sheet.md' });
+  tool('polish', 4200, 1600, 'Write', { file_path: 'style-sheet.md', content: Array.from({ length: 42 }, (_, i) => 'rule ' + i).join('\n') });
   tool('polish', 6000, 5200, 'Bash', { command: 'npx hyperframes render . -o 01-hook.mp4', description: 'Render 01-hook.mp4' }, { stdout: 'rendering frame 139/139 ✓\nwrote 01-hook.mp4 (4.6s)' });
   at(11300, () => next('polish', 3));
   tool('polish', 11500, 5200, 'Bash', { command: 'npx hyperframes render . -o 02-problem.mp4', description: 'Render 02-problem.mp4' }, { stdout: 'rendering frame 212/212 ✓\nwrote 02-problem.mp4 (7.0s)' });
   at(16800, () => next('polish', 4));
-  tool('polish', 17000, 9000, 'Bash', { command: 'npx hyperframes render . -o 03-huddle.mp4', description: 'Render 03-huddle.mp4' }, { stdout: 'rendering frame 139/139 ✓\nwrote 03-huddle.mp4 (4.6s)' });
+  tool('polish', 17000, 9000, 'Bash', { command: 'npx hyperframes render . -o 03-team.mp4', description: 'Render 03-team.mp4' }, { stdout: 'rendering frame 139/139 ✓\nwrote 03-team.mp4 (4.6s)' });
 
   // breakdown: reads, then asks a question
   tool('breakdown', 2800, 3000, 'Read', { file_path: 'transcript.txt' });
@@ -44,12 +44,13 @@ function runDemo(hub) {
       const a = out && out.hookSpecificOutput.updatedInput.answers;
       post('breakdown', 'AskUserQuestion', input, id);
       if (a) at(0, () => { const s = hub.get('demo-breakdown'); if (s) { s.activity = 'Using “' + Object.values(a)[0] + '”'; } next('breakdown', 2); });
-      tool('breakdown', 1500, 4000, 'Write', { file_path: 'breakdown.md' });
+      tool('breakdown', 1500, 4000, 'Write', { file_path: 'breakdown.md', content: Array.from({ length: 68 }, (_, i) => 'line ' + i).join('\n') });
     });
   });
 
   // scout: works, then needs permission
   tool('scout', 3000, 2600, 'WebSearch', { query: 'claude code reels' });
+  tool('scout', 4200, 1200, 'Edit', { file_path: 'score.py', old_string: 'top = 50\nweights = None', new_string: 'top = 140\nweights = load()\nprint(top)' });
   at(5800, () => pre('scout', 'Bash', { command: 'python score.py --top 140', description: 'Scoring 140 videos' }));
   at(8500, () => {
     const input = { command: 'npx hyperframes render . -o out.mp4', description: 'Render preview' };
@@ -61,9 +62,9 @@ function runDemo(hub) {
 
   // cheat sheet: finishes
   tool('cheat', 3200, 2800, 'WebFetch', { url: 'https://docs.claude.com/tokens' });
-  tool('cheat', 6400, 6000, 'Write', { file_path: 'cheat-sheet.md' });
+  tool('cheat', 6400, 6000, 'Write', { file_path: 'cheat-sheet.md', content: Array.from({ length: 120 }, (_, i) => 'tip ' + i).join('\n') });
   at(13000, () => next('cheat', 3));
-  tool('cheat', 13200, 7000, 'Edit', { file_path: 'cheat-sheet.html' });
+  tool('cheat', 13200, 7000, 'Edit', { file_path: 'cheat-sheet.html', old_string: 'h1\nold intro\nold table\nfooter', new_string: 'h1\nnew intro\ntoken table\nexamples\ncosts\nfooter' });
   at(21000, () => { next('cheat', 4); post('cheat', 'TaskUpdate', { taskId: '5', status: 'completed' }, 'p' + ++n); send('cheat', 'Stop', { last_assistant_message: 'The cheat sheet is ready in cheat-sheet.html.' }); });
 
   return () => { stopped = true; timers.forEach(clearTimeout); };

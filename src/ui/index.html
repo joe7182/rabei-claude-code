@@ -5,21 +5,26 @@
 <title>ربعي</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="characters.css">
 </head>
 <body>
   <div id="stage">
     <section id="panel" class="panel" aria-label="ربعي">
       <header class="bar" id="bar">
         <button class="ib back" id="btnBack" title="Back" aria-label="Back"></button>
+        <button class="now" id="now" title="Open ربعي" aria-label="Open"></button>
         <div class="brand" id="brand">
           <span class="live" id="live"></span>
           <span class="name" lang="ar">ربعي</span>
           <span class="count" id="count">0</span>
         </div>
         <div class="hname" id="hname">History <span class="count" id="hcount"></span></div>
+        <div class="iname" id="iname">From your phone <span class="count" id="icount"></span></div>
         <div class="minis" id="minis"></div>
         <div class="grow drag"></div>
         <button class="ib" id="btnJump" title="Jump to this agent's window" aria-label="Jump to window"></button>
+        <button class="ib" id="btnChar" title="Character" aria-label="Choose character"></button>
+        <button class="ib" id="btnInbox" title="From your phone" aria-label="Phone inbox"></button>
         <button class="ib" id="btnHist" title="History" aria-label="History"></button>
         <button class="ib" id="btnSound" title="Sound" aria-label="Toggle sound"></button>
         <button class="ib" id="btnFold" title="Collapse" aria-label="Collapse"></button>
@@ -30,16 +35,23 @@
         <div class="foldin">
           <div class="views" id="views">
             <div class="view list" id="viewList">
+              <div class="usage" id="usage"></div>
               <div class="cards" id="cards"></div>
               <div class="empty" id="empty"></div>
+              <div class="compose" id="compose"></div>
             </div>
             <div class="view detail" id="viewDetail"></div>
             <div class="view history" id="viewHistory"></div>
+            <div class="view inbox" id="viewInbox"></div>
           </div>
         </div>
       </div>
     </section>
   </div>
+  <script src="characters.js"></script>
+  <script src="i18n.js"></script>
+  <script src="paths.js"></script>
+  <script src="sounds.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

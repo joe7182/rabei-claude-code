@@ -1,7 +1,8 @@
 'use strict';
 // Rabei (ربعي) — state engine.
 // Everything shown in the widget is derived from real Claude Code hook events.
-// Nothing here is inferred from timers or guessed: no event → no change.
+// Nothing here is inferred from timers or guessed: no event → no change. The one exception: sessions of
+// other agents (Codex, Gemini CLI, Cursor) have no process to watch, so 12 silent hours end them (STALE).
 
 const path = require('path');
 const crypto = require('crypto');
@@ -9,6 +10,9 @@ const crypto = require('crypto');
 const MAX_STEPS = 40;
 const PLAN_TOOLS = /^(TodoWrite|TaskCreate|TaskUpdate|TaskList|TaskGet)$/;
 const PENDING_TTL_MS = 3500 * 1000; // hooks are installed with a 3600 s timeout
+const STALE = 12 * 3600 * 1000;
+const { AGENTS } = require('./agents');
+const label = (s) => (AGENTS[s.agent] ? AGENTS[s.agent].label : 'Claude Code');
 
 const base = (p) => (p ? path.basename(String(p).replace(/[\\/]+$/, '')) : '');
 const clip = (s, n) => {
@@ -87,6 +91,54 @@ const tail = (s, lines = 8, chars = 700) => {
   return s.length > chars ? '…' + s.slice(-chars) : s;
 };
 
+// Lines added / removed by one file edit. Uses the patch the tool itself reported when there is one;
+// otherwise compares the old and new text that was sent. Nothing is estimated beyond that.
+const EDIT_TOOLS = /^(Edit|MultiEdit|Write|NotebookEdit)$/;
+const splitLines = (s) => { s = String(s == null ? '' : s).replace(/\r?\n$/, ''); return s ? s.split(/\r?\n/) : []; };
+function diffCount(oldText, newText) {
+  const a = splitLines(oldText); const b = splitLines(newText);
+  let i = 0; while (i < a.length && i < b.length && a[i] === b[i]) i++;
+  let j = 0; while (j < a.length - i && j < b.length - i && a[a.length - 1 - j] === b[b.length - 1 - j]) j++;
+  return { add: b.length - i - j, del: a.length - i - j };
+}
+// The changed lines of one edit, for the diff view: '+' added, '-' removed, ' ' unchanged, '@@' starts a block.
+const DIFF_MAX = 400;
+const dl = (sign, text) => sign + String(text).slice(0, 300);
+function changed(oldText, newText) {
+  const a = splitLines(oldText); const b = splitLines(newText);
+  let i = 0; while (i < a.length && i < b.length && a[i] === b[i]) i++;
+  let j = 0; while (j < a.length - i && j < b.length - i && a[a.length - 1 - j] === b[b.length - 1 - j]) j++;
+  return ['@@', ...a.slice(i, a.length - j).map((l) => dl('-', l)), ...b.slice(i, b.length - j).map((l) => dl('+', l))];
+}
+function editLines(tool, input, resp) {
+  const patch = resp && Array.isArray(resp.structuredPatch) ? resp.structuredPatch : null;
+  if (patch && patch.length) {
+    const out = [];
+    for (const h of patch) { out.push('@@' + (h && h.newStart ? ' ' + h.newStart : '')); for (const l of (h && h.lines) || []) out.push(String(l).slice(0, 301)); }
+    return out;
+  }
+  if (tool === 'Write') return ['@@', ...splitLines(input.content).map((l) => dl('+', l))];
+  if (tool === 'MultiEdit' && Array.isArray(input.edits)) return input.edits.flatMap((e) => changed(e && e.old_string, e && e.new_string));
+  if (tool === 'Edit') return changed(input.old_string, input.new_string);
+  if (tool === 'NotebookEdit') return ['@@', ...splitLines(input.new_source).map((l) => dl('+', l))];
+  return null;
+}
+function editCount(tool, input, resp) {
+  const patch = resp && Array.isArray(resp.structuredPatch) ? resp.structuredPatch : null;
+  if (patch && patch.length) {
+    let add = 0; let del = 0;
+    for (const h of patch) for (const l of (h && h.lines) || []) { if (l[0] === '+') add++; else if (l[0] === '-') del++; }
+    return { add, del };
+  }
+  if (tool === 'Write') return { add: splitLines(input.content).length, del: 0 };
+  if (tool === 'MultiEdit' && Array.isArray(input.edits)) {
+    return input.edits.reduce((t, e) => { const c = diffCount(e && e.old_string, e && e.new_string); return { add: t.add + c.add, del: t.del + c.del }; }, { add: 0, del: 0 });
+  }
+  if (tool === 'Edit') return diffCount(input.old_string, input.new_string);
+  if (tool === 'NotebookEdit') return diffCount('', input.new_source);
+  return null;
+}
+
 function createHub({ onChange = () => {}, onHistory = () => {}, isAlive = null, now = () => Date.now() } = {}) {
   const sessions = new Map();
   let colorSeq = 0;
@@ -103,8 +155,8 @@ function createHub({ onChange = () => {}, onHistory = () => {}, isAlive = null, 
     if (!s) {
       s = {
         id: ev.session_id, cwd: ev.cwd || '', project: base(ev.cwd), title: '', firstPrompt: '',
-        color: colorSeq++ % 8, status: 'idle', activity: 'Ready', pid: null, demo: !!ev._demo,
-        steps: [], tasks: [], tasksLegacy: null, terminal: null, toolCount: 0, subagents: 0,
+        color: colorSeq++ % 8, status: 'idle', activity: 'Ready', pid: null, demo: !!ev._demo, agent: AGENTS[ev._agent] ? ev._agent : 'claude',
+        steps: [], tasks: [], tasksLegacy: null, terminal: null, toolCount: 0, subagents: 0, edits: [], lastEdit: null, diffs: new Map(),
         permission: null, question: null, lastMessage: '', dismissed: false,
         startedAt: now(), updatedAt: now(), pending: null, turn: null,
       };
@@ -179,7 +231,7 @@ function createHub({ onChange = () => {}, onHistory = () => {}, isAlive = null, 
   // A "turn" is one prompt and everything the agent did for it. When it ends it becomes a history entry
   // made only of reported facts: the prompt, the agent's own closing message, counts, files, times.
   function openTurn(s, prompt) {
-    s.turn = { prompt: clip(prompt, 200), startedAt: now(), files: new Set(), failed: 0 };
+    s.turn = { prompt: clip(prompt, 200), startedAt: now(), files: new Set(), failed: 0, permissions: 0 };
   }
   function closeTurn(s, outcome, result) {
     const t = s.turn;
@@ -188,9 +240,10 @@ function createHub({ onChange = () => {}, onHistory = () => {}, isAlive = null, 
     if (outcome === 'unfinished' && !s.toolCount) return; // nothing happened, nothing to record
     const files = [...t.files];
     onHistory({
-      id: crypto.randomUUID(), sessionId: s.id, title: s.title || s.firstPrompt || s.project || 'Claude Code', project: s.project,
-      color: s.color, demo: s.demo, prompt: t.prompt, result: clip(result, 600), outcome,
-      steps: s.toolCount, failed: t.failed, files: files.slice(0, 12), fileCount: files.length, startedAt: t.startedAt, endedAt: now(),
+      id: crypto.randomUUID(), sessionId: s.id, title: s.title || s.firstPrompt || s.project || label(s), project: s.project, cwd: s.cwd,
+      color: s.color, demo: s.demo, agent: s.agent, prompt: t.prompt, result: clip(result, 600), outcome,
+      steps: s.toolCount, failed: t.failed, permissions: t.permissions, files: files.slice(0, 12), fileCount: files.length,
+      added: s.edits.reduce((n, e) => n + e.add, 0), removed: s.edits.reduce((n, e) => n + e.del, 0), startedAt: t.startedAt, endedAt: now(),
     });
   }
   function drop(s) { settle(s, null); closeTurn(s, 'unfinished', ''); sessions.delete(s.id); touch(); }
@@ -223,7 +276,7 @@ function createHub({ onChange = () => {}, onHistory = () => {}, isAlive = null, 
         {
           const typed = /^\s*<[a-z-]+[\s>]/.test(String(ev.prompt || '')) ? '' : ev.prompt; // system notices are not the user's words
           if (!s.firstPrompt && typed) s.firstPrompt = clip(typed, 60);
-          s.steps = []; s.toolCount = 0; s.terminal = null; s.lastMessage = '';
+          s.steps = []; s.toolCount = 0; s.terminal = null; s.lastMessage = ''; s.edits = []; s.lastEdit = null; s.diffs = new Map();
           openTurn(s, typed);
         }
         return null;
@@ -250,7 +303,12 @@ function createHub({ onChange = () => {}, onHistory = () => {}, isAlive = null, 
 
       case 'PermissionRequest': {
         const view = { tool: ev.tool_name || 'Tool', detail: permissionSummary(ev.tool_name, input) };
-        const decision = await wait(s, 'permission', { view });
+        // "Always" is offered only when Claude Code itself suggests an allow rule for this request, and it is
+        // kept to the running session: nothing is written to a settings file from the widget.
+        const sug = (Array.isArray(ev.permission_suggestions) ? ev.permission_suggestions : []).find((x) => x && x.type === 'addRules' && x.behavior === 'allow' && Array.isArray(x.rules) && x.rules.length && x.rules.every((r) => r && typeof r.toolName === 'string'));
+        const always = sug ? { type: 'addRules', rules: sug.rules, behavior: 'allow', destination: 'session' } : null;
+        if (always) view.always = clip(always.rules.map((r) => r.toolName + (r.ruleContent ? '(' + r.ruleContent + ')' : '')).join(', '), 120);
+        const decision = await wait(s, 'permission', { view, always });
         if (!decision) return null; // falls through to Claude Code's own prompt
         return { hookSpecificOutput: { hookEventName: 'PermissionRequest', decision } };
       }
@@ -265,7 +323,22 @@ function createHub({ onChange = () => {}, onHistory = () => {}, isAlive = null, 
         else stepFor(s, ev, describe(ev.tool_name, input)).state = failed ? 'failed' : 'done';
         if (s.turn) {
           if (failed) s.turn.failed++;
-          else if (/^(Edit|MultiEdit|Write|NotebookEdit)$/.test(ev.tool_name)) { const f = base(input.file_path || input.notebook_path); if (f) s.turn.files.add(f); }
+          else if (EDIT_TOOLS.test(ev.tool_name)) { const f = base(input.file_path || input.notebook_path); if (f) s.turn.files.add(f); }
+        }
+        if (!failed && EDIT_TOOLS.test(ev.tool_name)) {
+          const f = base(input.file_path || input.notebook_path);
+          const c = f && editCount(ev.tool_name, input, ev.tool_response);
+          if (c) {
+            let e = s.edits.find((x) => x.file === f);
+            if (!e) { e = { file: f, add: 0, del: 0, n: 0 }; s.edits.push(e); }
+            e.add += c.add; e.del += c.del; e.n++;
+            s.lastEdit = { file: f, add: c.add, del: c.del };
+            const have = s.diffs.get(f) || [];
+            if (have.length <= DIFF_MAX) { // long diffs are cut once, then left alone
+              const all = have.concat(editLines(ev.tool_name, input, ev.tool_response) || []);
+              s.diffs.set(f, all.length > DIFF_MAX ? all.slice(0, DIFF_MAX).concat(['…']) : all);
+            }
+          }
         }
         if (s.terminal && (ev.tool_name === 'Bash' || ev.tool_name === 'PowerShell') && (!ev.tool_use_id || s.terminal.id === ev.tool_use_id)) {
           s.terminal.running = false; s.terminal.failed = failed;
@@ -319,7 +392,10 @@ function createHub({ onChange = () => {}, onHistory = () => {}, isAlive = null, 
     switch (a.type) {
       case 'permission': {
         if (!s.pending || s.pending.kind !== 'permission' || s.pending.reqId !== a.reqId) return { ok: false, error: 'stale' };
-        if (a.decision === 'allow') settle(s, { behavior: 'allow' }, 'Allowed ✓');
+        const always = a.decision === 'always' ? s.pending.payload.always : null;
+        if (s.turn && /^(allow|always|deny)$/.test(a.decision)) s.turn.permissions++; // answered from ربعي (widget or phone)
+        if (always) settle(s, { behavior: 'allow', updatedPermissions: [always] }, 'Always allowed for this session ✓');
+        else if (a.decision === 'allow' || a.decision === 'always') settle(s, { behavior: 'allow' }, 'Allowed ✓');
         else if (a.decision === 'deny') settle(s, { behavior: 'deny', message: 'Denied from the Rabei widget' }, 'Denied');
         else settle(s, null, 'Waiting in the app');
         return { ok: true };
@@ -348,9 +424,11 @@ function createHub({ onChange = () => {}, onHistory = () => {}, isAlive = null, 
 
   // Drop sessions whose Claude Code process no longer exists (closed without a SessionEnd).
   function reap() {
-    if (!isAlive) return;
     for (const s of sessions.values()) {
-      if (s.pid && !s.demo && !isAlive(s.pid)) drop(s);
+      if (isAlive && s.pid && !s.demo && !isAlive(s.pid)) drop(s);
+      // Other agents report through a short-lived command, so there is no process to watch: a session that has
+      // said nothing for 12 hours (and is not waiting for an answer) is taken as closed.
+      else if (!s.pid && s.agent !== 'claude' && !s.pending && now() - s.updatedAt > STALE) drop(s);
     }
   }
 
@@ -359,19 +437,21 @@ function createHub({ onChange = () => {}, onHistory = () => {}, isAlive = null, 
     const cur = s.tasks.find((t) => t.state === 'running');
     return {
       id: s.id, color: s.color, status: s.status, activity: s.activity,
-      title: s.title || s.firstPrompt || s.project || 'Claude Code', project: s.project, cwd: s.cwd,
+      title: s.title || s.firstPrompt || s.project || label(s), project: s.project, cwd: s.cwd, agent: s.agent,
       progress: s.tasks.length ? { done, total: s.tasks.length, label: cur ? cur.active : (done === s.tasks.length ? 'Complete' : 'Planned') } : null,
       toolCount: s.toolCount, subagents: s.subagents,
       plan: s.tasks.map((t) => ({ id: t.id, text: t.text, state: t.state })),
       steps: s.steps.slice(-7).map((t) => ({ id: t.id, icon: t.icon, text: t.text, state: t.state })),
       terminal: s.terminal, permission: s.permission, question: s.question,
-      lastMessage: s.lastMessage, canJump: !!s.pid, demo: s.demo, startedAt: s.startedAt,
+      edits: s.edits.slice(-10).map((e) => ({ ...e })), lastEdit: s.lastEdit,
+      lastMessage: s.lastMessage, canJump: !!s.pid, demo: s.demo, startedAt: s.startedAt, updatedAt: s.updatedAt,
     };
   }
 
   return {
     ingest, action, abandon, pendingId, reap,
     get: (id) => sessions.get(id),
+    diff: (id, file) => { const s = sessions.get(id); return (s && s.diffs.get(file)) || null; },
     remove: (id) => { const s = sessions.get(id); if (s) { settle(s, null); sessions.delete(id); touch(); } },
     clearDemo: () => { for (const s of [...sessions.values()]) if (s.demo) { settle(s, null); sessions.delete(s.id); } touch(); },
     snapshot: () => [...sessions.values()].filter((s) => !s.dismissed).sort((a, b) => a.startedAt - b.startedAt).map(view),

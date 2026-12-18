@@ -8,3 +8,8 @@ VOICEOVER.md
 scripts/reel-record.js
 scripts/storyboard-capture.js
 scripts/page-shot.js
+
+# Phone relay: your own Cloudflare settings (storage id) and Wrangler's local state stay on this computer.
+# relay/wrangler.example.toml is the template to copy.
+relay/wrangler.toml
+relay/.wrangler/
