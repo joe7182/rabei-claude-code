@@ -13,3 +13,6 @@ scripts/page-shot.js
 # relay/wrangler.example.toml is the template to copy.
 relay/wrangler.toml
 relay/.wrangler/
+
+# Character design drafts and samples: kept on this computer, not published (decided 18 Dec 2026).
+design/
