@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="docs/banner.jpg" alt="Rabei: every Claude Code agent and what it is doing, at the top of your screen" width="100%">
+<img src="docs/banner-v2.jpg" alt="Rabei: every Claude Code agent and what it is doing, at the top of your screen" width="100%">
 
 # ربعي · Rabei 2.0
 
